@@ -1,0 +1,759 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>YTTP – Feedback</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --off-white: #F3F2EE;
+    --light-gray: #DBDBDB;
+    --taupe: #827B6D;
+    --anthracite: #1C1C1C;
+    --sage: #9CA095;
+    --orange: #D7662F;
+    --font: 'Inter', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--off-white);
+    font-family: var(--font);
+    color: var(--anthracite);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- TICKER ---- */
+  .ticker-wrap {
+    width: 100%;
+    background: var(--anthracite);
+    overflow: hidden;
+    padding: 10px 0;
+  }
+
+  .ticker-track {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 12s linear infinite;
+  }
+
+  .ticker-track:hover { animation-play-state: paused; }
+
+  .ticker-item {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--off-white);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .ticker-dot {
+    width: 4px;
+    height: 4px;
+    background: var(--off-white);
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ---- HEADER ---- */
+  .header {
+    padding: 24px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .logo { color: var(--anthracite); }
+
+  .anon-badge {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    border: 1px solid var(--light-gray);
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .anon-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--sage);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* ---- CONTAINER ---- */
+  .container {
+    flex: 1;
+    padding: 32px 24px 40px;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .studio-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    margin-bottom: 6px;
+  }
+
+  .headline {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    margin-bottom: 32px;
+    color: var(--anthracite);
+  }
+
+  .divider {
+    width: 24px;
+    height: 1px;
+    background: var(--light-gray);
+    margin: 0 0 28px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    margin-bottom: 12px;
+  }
+
+  /* ---- STERNE ---- */
+  .stars-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 32px;
+  }
+
+  .star {
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--light-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .star svg { width: 20px; height: 20px; }
+
+  .star.active {
+    border-color: var(--anthracite);
+    background: var(--anthracite);
+  }
+
+  .star.active svg path { fill: var(--off-white); }
+  .star:not(.active) svg path { fill: none; stroke: var(--light-gray); stroke-width: 1.5; }
+
+  /* ---- LIKERT ---- */
+  .question-block { margin-bottom: 28px; }
+
+  .question-text {
+    font-size: 13px;
+    color: var(--anthracite);
+    margin-bottom: 12px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .likert-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .likert-btn {
+    font-family: var(--font);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 8px 12px;
+    border: 1px solid var(--light-gray);
+    background: transparent;
+    color: var(--anthracite);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+
+  .likert-btn.selected {
+    border-color: var(--anthracite);
+    background: var(--anthracite);
+    color: var(--off-white);
+  }
+
+  /* ---- KOMMENTAR ---- */
+  .comment-block { margin-bottom: 32px; }
+
+  textarea {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--anthracite);
+    background: transparent;
+    border: 1px solid var(--light-gray);
+    padding: 14px;
+    resize: none;
+    height: 90px;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+
+  textarea::placeholder { color: var(--taupe); }
+  textarea:focus { border-color: var(--anthracite); }
+
+  /* ---- SUBMIT ---- */
+  .submit-btn {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 16px;
+    background: var(--anthracite);
+    color: var(--off-white);
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .submit-btn:hover { background: #333; }
+  .submit-btn:disabled { background: var(--light-gray); color: var(--taupe); cursor: not-allowed; }
+
+  .error-msg {
+    font-size: 11px;
+    color: var(--orange);
+    margin-top: 8px;
+    display: none;
+  }
+
+  .error-msg.visible { display: block; }
+
+  /* ---- SUCCESS ---- */
+  .success-screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .success-screen.visible { display: flex; }
+
+  .success-mark {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--anthracite);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+  }
+
+  .success-title {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+
+  .success-sub {
+    font-size: 13px;
+    color: var(--taupe);
+    line-height: 1.6;
+  }
+
+  /* ---- LOADING ---- */
+  .loading-screen {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--light-gray);
+    border-top-color: var(--anthracite);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<script>
+  const SUPABASE_URL = 'https://sjnrqfqjfqpdjhukgiue.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqbnJxZnFqZnFwZGpodWtnaXVlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0MTE5NjcsImV4cCI6MjA5NDk4Nzk2N30.cR9HqaON5Etue_98684Vb68slCZtOD2FW13qAY4ALd8';
+</script>
+
+<!-- TICKER — Inhalt wird je nach Studio-Slug per JS befüllt, siehe setupTicker().
+     Berlin: "YTTP Strength Berlin Ku'damm", Köln: "YTTP Strength Belgisches Viertel",
+     Hamburg/unbekannt: Banner bleibt ausgeblendet. -->
+<div class="ticker-wrap" id="ticker-wrap" style="display:none">
+  <div class="ticker-track" id="ticker-track"></div>
+</div>
+
+<div id="feedback-app">
+  <div class="header">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 605.72 1569.75" height="32" fill="#1C1C1C">
+        <path d="M356.27,104.41v676.92h103.49c8.09,0,15.89.43,23.41,1.28l-.11-678.2h84.17V0h-243.34l-19.9,104.41h52.28Z"/>
+        <path d="M459.76,1272.49c90.56,0,145.96-53.27,145.96-148.09v-193.91c0-87.32-45.95-139.3-122.55-147.88-7.51-.84-15.32-1.28-23.41-1.28h-166.21s15.75,0,15.75,0v104.41h-15.75v684.01h126.79v-297.26h39.42ZM478.94,1124.4c0,34.09-8.52,53.27-29.83,53.27h-27.7v-301.52h27.7c21.31,0,29.83,19.18,29.83,54.34v193.91Z"/>
+        <polygon points="309.3 781.33 293.55 781.33 224.81 781.33 224.81 788.42 99.09 788.42 99.09 781.33 14.17 781.33 14.17 885.74 99.25 885.74 99.25 1569.75 225.13 1569.75 225.13 885.74 293.55 885.74 309.3 885.74 309.3 781.33"/>
+        <polygon points="224.81 788.42 224.81 781.33 224.81 519.93 303.99 104.41 323.89 0 272.1 0 204.56 0 168.34 300.45 165.14 300.45 126.79 0 0 0 99.09 519.93 99.09 781.33 99.09 788.42 224.81 788.42"/>
+      </svg>
+    </div>
+    <div class="anon-badge" id="anon-badge">Anonym</div>
+  </div>
+
+  <div id="loading-screen" class="loading-screen">
+    <div class="spinner"></div>
+  </div>
+
+  <div id="form-screen" class="container" style="display:none">
+    <div class="studio-label" id="studio-label">Studio</div>
+    <div class="headline" id="headline">Wie hat dir der Kurs gefallen?</div>
+    <div class="divider"></div>
+
+    <!-- Sterne -->
+    <div class="section-label" id="rating-label">Bewertung</div>
+    <div class="stars-row">
+      <button class="star" data-val="1" onclick="setStar(1)" aria-label="1 Stern">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </button>
+      <button class="star" data-val="2" onclick="setStar(2)" aria-label="2 Sterne">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </button>
+      <button class="star" data-val="3" onclick="setStar(3)" aria-label="3 Sterne">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </button>
+      <button class="star" data-val="4" onclick="setStar(4)" aria-label="4 Sterne">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </button>
+      <button class="star" data-val="5" onclick="setStar(5)" aria-label="5 Sterne">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </button>
+    </div>
+
+    <!-- Fragen sind für alle Sterne-Werte immer sichtbar. Die Weiterleitung
+         zu Google (bei 5 Sternen und hinterlegtem google_review_url) passiert
+         erst nach dem Klick auf "Feedback senden", siehe submitFeedback(). -->
+    <div id="extra-questions">
+      <!-- Likert 1: Check-in -->
+      <div class="question-block">
+        <div class="section-label" id="checkin-label">Check-in</div>
+        <div class="question-text" id="checkin-question">Wie reibungslos war dein Check-in heute?</div>
+        <div class="likert-row" id="q-checkin">
+          <button class="likert-btn" data-value="Sehr reibungslos" onclick="selectLikert('checkin', this)">Sehr reibungslos</button>
+          <button class="likert-btn" data-value="Reibungslos" onclick="selectLikert('checkin', this)">Reibungslos</button>
+          <button class="likert-btn" data-value="Okay" onclick="selectLikert('checkin', this)">Okay</button>
+          <button class="likert-btn" data-value="Holprig" onclick="selectLikert('checkin', this)">Holprig</button>
+          <button class="likert-btn" data-value="Sehr holprig" onclick="selectLikert('checkin', this)">Sehr holprig</button>
+        </div>
+      </div>
+
+      <!-- Likert 2: Sauberkeit -->
+      <div class="question-block">
+        <div class="section-label" id="cleanliness-label">Sauberkeit</div>
+        <div class="question-text" id="cleanliness-question">Wie sauber war das Studio?</div>
+        <div class="likert-row" id="q-sauberkeit">
+          <button class="likert-btn" data-value="Sehr sauber" onclick="selectLikert('sauberkeit', this)">Sehr sauber</button>
+          <button class="likert-btn" data-value="Sauber" onclick="selectLikert('sauberkeit', this)">Sauber</button>
+          <button class="likert-btn" data-value="Okay" onclick="selectLikert('sauberkeit', this)">Okay</button>
+          <button class="likert-btn" data-value="Weniger sauber" onclick="selectLikert('sauberkeit', this)">Weniger sauber</button>
+          <button class="likert-btn" data-value="Nicht sauber" onclick="selectLikert('sauberkeit', this)">Nicht sauber</button>
+        </div>
+      </div>
+
+      <!-- Likert 3: Kursqualität -->
+      <div class="question-block">
+        <div class="section-label" id="class-label">Kurs</div>
+        <div class="question-text" id="class-question">Wie war die Qualität des Kurses?</div>
+        <div class="likert-row" id="q-kurs">
+          <button class="likert-btn" data-value="Sehr gut" onclick="selectLikert('kurs', this)">Sehr gut</button>
+          <button class="likert-btn" data-value="Gut" onclick="selectLikert('kurs', this)">Gut</button>
+          <button class="likert-btn" data-value="Okay" onclick="selectLikert('kurs', this)">Okay</button>
+          <button class="likert-btn" data-value="Weniger gut" onclick="selectLikert('kurs', this)">Weniger gut</button>
+          <button class="likert-btn" data-value="Nicht gut" onclick="selectLikert('kurs', this)">Nicht gut</button>
+        </div>
+      </div>
+
+      <!-- Kommentar -->
+      <div class="comment-block">
+        <div class="section-label" id="comment-label">Weitere Anmerkungen (optional)</div>
+        <textarea id="comment-field" placeholder="Was hat dir besonders gut gefallen? Was könnten wir verbessern?"></textarea>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="submitFeedback()">Feedback senden</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+  </div>
+
+  <div id="success-screen" class="success-screen">
+    <div class="success-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="1.5">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <div class="success-title" id="success-title">Danke für dein Feedback.</div>
+    <div class="success-sub" id="success-sub">Es hilft uns, jeden Kurs<br>besser zu machen.</div>
+  </div>
+</div>
+
+<script>
+  // ---- Übersetzungen ----
+  // Berlin-Slugs (Präfix "berlin-") bekommen Englisch, alle anderen bleiben Deutsch.
+  // Die gespeicherten Antwortwerte (answer_1/2/3) bleiben in beiden Sprachen die
+  // deutschen Originalwerte (siehe data-value auf den Likert-Buttons), damit
+  // Reporting/Views in Supabase unverändert weiterlaufen. Slugs, URL-Parameter
+  // und QR-Codes werden hier nicht angefasst.
+  const I18N = {
+    de: {
+      anon: 'Anonym',
+      headline: 'Wie hat dir der Kurs gefallen?',
+      rating: 'Bewertung',
+      checkinLabel: 'Check-in',
+      checkinQuestion: 'Wie reibungslos war dein Check-in heute?',
+      checkinOptions: ['Sehr reibungslos', 'Reibungslos', 'Okay', 'Holprig', 'Sehr holprig'],
+      cleanLabel: 'Sauberkeit',
+      cleanQuestion: 'Wie sauber war das Studio?',
+      cleanOptions: ['Sehr sauber', 'Sauber', 'Okay', 'Weniger sauber', 'Nicht sauber'],
+      classLabel: 'Kurs',
+      classQuestion: 'Wie war die Qualität des Kurses?',
+      classOptions: ['Sehr gut', 'Gut', 'Okay', 'Weniger gut', 'Nicht gut'],
+      commentLabel: 'Weitere Anmerkungen (optional)',
+      commentPlaceholder: 'Was hat dir besonders gut gefallen? Was könnten wir verbessern?',
+      submit: 'Feedback senden',
+      submitting: 'Wird gesendet...',
+      errNoStars: 'Bitte gib eine Sternebewertung ab.',
+      errGeneric: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
+      errNoSlug: 'Kein Studio angegeben. Bitte scanne den QR-Code im Studio.',
+      errNoStudio: 'Studio nicht gefunden.',
+      errConnection: 'Verbindungsfehler. Bitte versuche es erneut.',
+      successTitle: 'Danke für dein Feedback.',
+      successSub: 'Es hilft uns, jeden Kurs<br>besser zu machen.',
+      webshop: "Hier geht's zum Webshop",
+      starAria: n => `${n} Stern${n > 1 ? 'e' : ''}`,
+    },
+    en: {
+      anon: 'Anonymous',
+      headline: 'How did you enjoy the class?',
+      rating: 'Rating',
+      checkinLabel: 'Check-in',
+      checkinQuestion: 'How smooth was your check-in today?',
+      checkinOptions: ['Very smooth', 'Smooth', 'Okay', 'Bumpy', 'Very bumpy'],
+      cleanLabel: 'Cleanliness',
+      cleanQuestion: 'How clean was the studio?',
+      cleanOptions: ['Very clean', 'Clean', 'Okay', 'Less clean', 'Not clean'],
+      classLabel: 'Class',
+      classQuestion: 'How was the quality of the class?',
+      classOptions: ['Very good', 'Good', 'Okay', 'Less good', 'Not good'],
+      commentLabel: 'Additional comments (optional)',
+      commentPlaceholder: 'What did you like most? What could we improve?',
+      submit: 'Send feedback',
+      submitting: 'Sending...',
+      errNoStars: 'Please give a star rating.',
+      errGeneric: 'Something went wrong. Please try again.',
+      errNoSlug: 'No studio specified. Please scan the QR code in the studio.',
+      errNoStudio: 'Studio not found.',
+      errConnection: 'Connection error. Please try again.',
+      successTitle: 'Thank you for your feedback.',
+      successSub: 'It helps us make<br>every class better.',
+      webshop: 'Go to our webshop',
+      starAria: n => `${n} star${n > 1 ? 's' : ''}`,
+    },
+  };
+
+  let studioData = null;
+  let selectedStars = 0;
+  let likertAnswers = { checkin: null, sauberkeit: null, kurs: null };
+  let T = I18N.de;
+
+  function applyLanguage(lang) {
+    T = I18N[lang] || I18N.de;
+    document.documentElement.lang = lang;
+
+    document.getElementById('anon-badge').textContent = T.anon;
+    document.getElementById('headline').textContent = T.headline;
+    document.getElementById('rating-label').textContent = T.rating;
+
+    document.getElementById('checkin-label').textContent = T.checkinLabel;
+    document.getElementById('checkin-question').textContent = T.checkinQuestion;
+    setLikertLabels('q-checkin', T.checkinOptions);
+
+    document.getElementById('cleanliness-label').textContent = T.cleanLabel;
+    document.getElementById('cleanliness-question').textContent = T.cleanQuestion;
+    setLikertLabels('q-sauberkeit', T.cleanOptions);
+
+    document.getElementById('class-label').textContent = T.classLabel;
+    document.getElementById('class-question').textContent = T.classQuestion;
+    setLikertLabels('q-kurs', T.classOptions);
+
+    document.getElementById('comment-label').textContent = T.commentLabel;
+    document.getElementById('comment-field').placeholder = T.commentPlaceholder;
+
+    document.getElementById('submit-btn').textContent = T.submit;
+
+    document.getElementById('success-title').textContent = T.successTitle;
+    document.getElementById('success-sub').innerHTML = T.successSub;
+
+    document.querySelectorAll('.star').forEach(el => {
+      const n = parseInt(el.dataset.val, 10);
+      el.setAttribute('aria-label', T.starAria(n));
+    });
+  }
+
+  // Setzt nur den sichtbaren Text der Likert-Buttons neu.
+  // data-value (deutscher Originalwert) bleibt unverändert und wird beim
+  // Absenden ans Backend geschickt, unabhängig von der Anzeigesprache.
+  function setLikertLabels(rowId, labels) {
+    const buttons = document.querySelectorAll(`#${rowId} .likert-btn`);
+    buttons.forEach((btn, i) => {
+      if (labels[i]) btn.textContent = labels[i];
+    });
+  }
+
+  // Ticker-Banner "Opening Soon": welche Studios welches Opening bewerben.
+  // Ein Eintrag gilt entweder fuer alle Slugs einer Stadt (prefix) oder fuer
+  // einzelne Slugs (slugs). Der erste passende Eintrag gewinnt. Ein Studio, das
+  // selbst die beworbene Location ist, gehoert nicht in die Liste, das waere
+  // widersinnig, wenn man gerade dort Feedback abgibt. Alles ohne Treffer zeigt
+  // keinen Banner.
+  const TICKER_BANNERS = [
+    { prefix: 'berlin-', segments: ['Opening Soon', 'YTTP Strength', "Berlin Ku'damm"] },
+    { prefix: 'koeln-', segments: ['Opening Soon', 'YTTP Strength & Reformer', 'Ehrenfeld', 'Köln'] },
+    { slugs: ['hamburg-nstadt-ref'], segments: ['Opening Soon', 'YTTP Reformer', 'Ottensen', 'Hamburg'] },
+  ];
+
+  function escapeHTML(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function buildTickerHTML(segments) {
+    const dot = '<span class="ticker-dot"></span>';
+    const item = segments.map(escapeHTML).join(' ' + dot + ' ') + ' ' + dot + ' ';
+    return '<div class="ticker-item">' + item.repeat(4).trim() + '</div>';
+  }
+
+  function setupTicker(slug) {
+    const wrap = document.getElementById('ticker-wrap');
+    const track = document.getElementById('ticker-track');
+    const lower = (slug || '').toLowerCase();
+    const banner = TICKER_BANNERS.find((b) =>
+      (b.prefix && lower.startsWith(b.prefix)) || (b.slugs && b.slugs.includes(lower))
+    );
+    const segments = banner ? banner.segments : null;
+
+    if (segments) {
+      track.innerHTML = buildTickerHTML(segments);
+      wrap.style.display = '';
+    } else {
+      wrap.style.display = 'none';
+    }
+  }
+
+  async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('studio');
+
+    const lang = slug && slug.toLowerCase().startsWith('berlin-') ? 'en' : 'de';
+    applyLanguage(lang);
+    setupTicker(slug);
+
+    // Kommt jemand per Zurück-Button auf diese Seite zurück (z.B. nach der
+    // Weiterleitung zur Google-Bewertungsseite bei 5 Sternen), soll wieder
+    // die Danke-Seite erscheinen statt erneut das leere/ausgefüllte Formular.
+    // Der Marker "submitted=1" wird in submitFeedback() per history.replaceState
+    // gesetzt, verändert also nie den ursprünglichen QR-Code-Link selbst.
+    if (params.get('submitted') === '1') {
+      document.getElementById('loading-screen').style.display = 'none';
+      document.getElementById('success-screen').classList.add('visible');
+      return;
+    }
+
+    if (!slug) { showError(T.errNoSlug); return; }
+    await loadStudio(slug);
+  }
+
+  async function loadStudio(slug) {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/studios?slug=eq.${encodeURIComponent(slug)}&select=*`,
+        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
+      );
+      const studios = await res.json();
+      if (!studios.length) { showError(T.errNoStudio); return; }
+      studioData = studios[0];
+      document.getElementById('loading-screen').style.display = 'none';
+      document.getElementById('form-screen').style.display = 'block';
+      document.getElementById('studio-label').textContent = studioData.name;
+    } catch (e) {
+      showError(T.errConnection);
+    }
+  }
+
+  function setStar(val) {
+    selectedStars = val;
+    document.querySelectorAll('.star').forEach(s => {
+      s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+    });
+  }
+
+  function selectLikert(key, btn) {
+    likertAnswers[key] = btn.dataset.value;
+    btn.closest('.likert-row').querySelectorAll('.likert-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  async function submitFeedback() {
+    if (!selectedStars) {
+      const err = document.getElementById('error-msg');
+      err.textContent = T.errNoStars;
+      err.classList.add('visible');
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = T.submitting;
+
+    // Die ID wird bewusst clientseitig erzeugt (nicht vom Server per
+    // "return=representation" zurückgeholt): die feedback-Tabelle hat aus
+    // Datenschutzgründen absichtlich keine SELECT-Policy für anonyme Nutzer.
+    // "return=representation" würde serverseitig implizit ein SELECT auf die
+    // neue Zeile erfordern und damit JEDEN Insert an der RLS-Policy scheitern
+    // lassen, auch wenn die INSERT-Policy selbst offen ist. Mit einer selbst
+    // erzeugten UUID plus "return=minimal" bleibt der Insert unabhängig davon,
+    // und wir haben die ID trotzdem sofort für die Lehrer-Zuordnung.
+    const feedbackId = crypto.randomUUID();
+
+    const payload = {
+      id: feedbackId,
+      studio_id: studioData.id,
+      studio_slug: studioData.slug,
+      stars: selectedStars,
+      answer_1: likertAnswers.checkin,
+      answer_2: likertAnswers.sauberkeit,
+      answer_3: likertAnswers.kurs,
+      answer_4: null,
+      answer_5: null,
+      comment: document.getElementById('comment-field').value.trim() || null,
+    };
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal',
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('API error');
+
+      // Lehrer-Zuordnung anstoßen (ordnet den Feedback-Eintrag dem zuletzt
+      // beendeten Kurs an diesem Studio zu). Läuft serverseitig in einer
+      // Supabase Edge Function, bewusst nicht abgewartet: das Gäste-Erlebnis
+      // darf nicht von bSport-Erreichbarkeit abhängen. keepalive: true ist
+      // hier notwendig, nicht optional: ohne dieses Flag bricht der Browser
+      // den Request ab, sobald die Seite verlassen oder der Tab geschlossen
+      // wird, was direkt nach der Dankeseite eines QR-Code-Formulars sehr
+      // häufig sofort passiert. Dadurch kam die Zuordnung nie beim Server an
+      // und attribution_status blieb dauerhaft NULL statt eines der vier
+      // regulären Werte.
+      fetch(`${SUPABASE_URL}/functions/v1/attribute-teacher`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          feedback_id: feedbackId,
+          studio_slug: studioData.slug,
+          submitted_at: new Date().toISOString(),
+        }),
+      }).catch(() => {});
+
+      // Formular immer sofort durch die Danke-Seite ersetzen und die aktuelle
+      // Verlaufs-URL auf "submitted=1" umschreiben (history.replaceState,
+      // keine neue Verlaufs-Station, der QR-Code-Link selbst bleibt unberührt).
+      // So zeigt ein Zurück-Klick im Browser — auch nach einer Weiterleitung
+      // zu Google — wieder die Danke-Seite statt des Formulars.
+      document.getElementById('form-screen').style.display = 'none';
+      document.getElementById('success-screen').classList.add('visible');
+      try {
+        const submittedUrl = new URL(window.location.href);
+        submittedUrl.searchParams.set('submitted', '1');
+        window.history.replaceState({ submitted: true }, '', submittedUrl.toString());
+      } catch (e) {
+        // Verlaufs-Markierung ist rein kosmetisch, darf den Feedback-Flow nie stören.
+      }
+
+      // Bei 5 Sternen und hinterlegtem Google-Link: nach dem Speichern
+      // direkt zur Google-Bewertungsseite des Studios weiterleiten, statt
+      // die eigene Dankes-Seite zu zeigen. Alle anderen Fälle (1-4 Sterne,
+      // oder 5 Sterne ohne hinterlegten Link) zeigen die normale Dankes-Seite.
+      if (selectedStars === 5 && studioData.google_review_url) {
+        window.location.href = studioData.google_review_url;
+        return;
+      }
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = T.submit;
+      const err = document.getElementById('error-msg');
+      err.textContent = T.errGeneric;
+      err.classList.add('visible');
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('loading-screen').innerHTML =
+      `<div style="text-align:center;padding:24px;font-size:13px;color:var(--taupe)">${msg}</div>`;
+  }
+
+  init();
+</script>
+</body>
+</html>
