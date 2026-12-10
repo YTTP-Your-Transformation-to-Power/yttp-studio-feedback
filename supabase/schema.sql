@@ -38,7 +38,7 @@ create table public.feedback (
   bsport_teacher_id           integer,
   bsport_class_id             integer,
   bsport_class_started_at     timestamptz,
-  attribution_status          text,   -- matched | no_venue_mapping | no_class_found | bsport_not_configured
+  attribution_status          text,   -- matched | no_venue_mapping | no_class_found | bsport_not_configured | bsport_error
                                       -- | auto_corrected_by_name | manually_corrected | confirmed_correct
   bsport_teacher_id_original  integer -- Zuordnung vor einer Korrektur
 );
