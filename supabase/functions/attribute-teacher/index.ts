@@ -7,9 +7,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Feedbacks aufgerufen. bSport-Zugangsdaten liegen ausschliesslich als
 // Function-Secrets vor, nie im Client-Code.
 //
+// bsport API V2 (seit Dezember 2026, V1 endet am 15.01.2027). Zeitraum ueber
+// starts_after und starts_before, beide inklusiv. In V2 ist teacher_id die
+// eingeplante Hauptlehrkraft; wer den Kurs tatsaechlich gibt, ist die
+// Vertretung (substitute_teacher_id), sonst die Hauptlehrkraft. Das entspricht
+// teacher_id in V1.
+//
 // WICHTIG: GET /classes/ kennt keinen \"ordering\"-Parameter (gegen das
-// offizielle Schema verifiziert -- page, page_size, period_start, period_end,
-// service_id, teacher_id, venue_id sind die einzigen Filter). Die Antwort
+// offizielle Schema V2 verifiziert). Die Antwort
 // kommt also in einer nicht garantierten Reihenfolge zurueck. Deshalb NIE nur
 // den ersten Treffer nehmen, sondern immer explizit ueber alle Seiten das
 // Maximum nach starts_at selbst bestimmen.
@@ -49,10 +54,22 @@ interface RequestBody {
 
 interface BsportClass {
   id: number;
-  teacher_id: number;
+  teacher_id: number | null;
+  substitute_teacher_id: number | null;
   starts_at: string;
   duration_in_minutes: number | null;
-  is_cancelled: boolean;
+  is_canceled: boolean;
+}
+
+/** Lehrkraft, die den Kurs tatsaechlich gibt: Vertretung vor Hauptlehrkraft. */
+function gebendeLehrkraft(cls: BsportClass): number | null {
+  return cls.substitute_teacher_id ?? cls.teacher_id ?? null;
+}
+
+class BsportFehler extends Error {
+  constructor(public status: number) {
+    super(`bsport ${status}`);
+  }
 }
 
 async function fetchAllClasses(
@@ -65,11 +82,16 @@ async function fetchAllClasses(
   let page = 1;
   while (page <= MAX_PAGES) {
     const url =
-      `${BSPORT_BASE}/api/v1/management/classes/?venue_id=${venueId}` +
-      `&period_start=${encodeURIComponent(periodStart)}&period_end=${encodeURIComponent(periodEnd)}` +
+      `${BSPORT_BASE}/api/v2/management/classes/?venue_id=${venueId}` +
+      `&starts_after=${encodeURIComponent(periodStart)}&starts_before=${encodeURIComponent(periodEnd)}` +
       `&page=${page}&page_size=100`;
     const res = await fetch(url, { headers });
-    if (!res.ok) break;
+    // Frueher brach die Schleife hier still ab, und das Feedback landete als
+    // no_class_found. Ein Fehler von bsport muss als Fehler sichtbar sein.
+    if (!res.ok) {
+      await res.body?.cancel();
+      throw new BsportFehler(res.status);
+    }
     const json = await res.json();
     const results: BsportClass[] = json.results ?? [];
     all.push(...results);
@@ -86,7 +108,7 @@ function pickMostRecentCompleted(classes: BsportClass[], submittedAtMs: number):
   let best: BsportClass | null = null;
   let bestStartMs = -Infinity;
   for (const cls of classes) {
-    if (cls.is_cancelled) continue;
+    if (cls.is_canceled) continue;
     const startMs = new Date(cls.starts_at).getTime();
     const endMs = startMs + (cls.duration_in_minutes ?? 0) * 60 * 1000;
     if (endMs <= submittedAtMs && startMs > bestStartMs) {
@@ -153,11 +175,18 @@ Deno.serve(async (req: Request) => {
   const periodEnd = new Date(submittedAtMs).toISOString();
 
   let matchedClass: BsportClass | null = null;
-  for (const days of [2, 30, 180]) {
-    const periodStart = new Date(submittedAtMs - days * 24 * 60 * 60 * 1000).toISOString();
-    const classes = await fetchAllClasses(studio.bsport_venue_id, headers, periodStart, periodEnd);
-    matchedClass = pickMostRecentCompleted(classes, submittedAtMs);
-    if (matchedClass) break;
+  try {
+    for (const days of [2, 30, 180]) {
+      const periodStart = new Date(submittedAtMs - days * 24 * 60 * 60 * 1000).toISOString();
+      const classes = await fetchAllClasses(studio.bsport_venue_id, headers, periodStart, periodEnd);
+      matchedClass = pickMostRecentCompleted(classes, submittedAtMs);
+      if (matchedClass) break;
+    }
+  } catch (e) {
+    const status = e instanceof BsportFehler ? e.status : 0;
+    console.error(`attribute-teacher: bsport Abruf fehlgeschlagen, Status ${status}, Venue ${studio.bsport_venue_id}`);
+    await supabase.from("feedback").update({ attribution_status: "bsport_error" }).eq("id", feedback_id);
+    return jsonResponse({ status: "bsport_error" }, 200);
   }
 
   if (!matchedClass) {
@@ -168,7 +197,7 @@ Deno.serve(async (req: Request) => {
   await supabase
     .from("feedback")
     .update({
-      bsport_teacher_id: matchedClass.teacher_id,
+      bsport_teacher_id: gebendeLehrkraft(matchedClass),
       bsport_class_id: matchedClass.id,
       bsport_class_started_at: matchedClass.starts_at,
       attribution_status: "matched",
@@ -176,7 +205,7 @@ Deno.serve(async (req: Request) => {
     .eq("id", feedback_id);
 
   return jsonResponse(
-    { status: "matched", teacher_id: matchedClass.teacher_id, class_id: matchedClass.id },
+    { status: "matched", teacher_id: gebendeLehrkraft(matchedClass), class_id: matchedClass.id },
     200,
   );
 });
