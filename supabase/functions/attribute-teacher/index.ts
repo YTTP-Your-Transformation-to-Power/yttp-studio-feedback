@@ -46,10 +46,17 @@ function jsonResponse(body: unknown, status: number): Response {
 const BSPORT_BASE = "https://public.production.bsport.io";
 const MAX_PAGES = 10;
 
+// SICHERHEIT: Der Aufruf kommt mit dem oeffentlichen Anon Key, also von
+// jedem. Deshalb zaehlt aus der Anfrage nur die feedback_id. Studio und
+// Zeitpunkt kommen aus dem gespeicherten Eintrag, und bearbeitet wird nur ein
+// frischer Eintrag, der noch keinen attribution_status hat. Sonst liesse sich
+// jede Bewertung nachtraeglich einer beliebigen Lehrkraft zuordnen.
+// studio_slug und submitted_at schickt die Seite noch mit, sie werden ignoriert.
+const MAX_ALTER_MS = 15 * 60 * 1000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface RequestBody {
-  feedback_id?: number;
-  studio_slug?: string;
-  submitted_at?: string;
+  feedback_id?: string;
 }
 
 interface BsportClass {
@@ -135,23 +142,44 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Invalid JSON" }, 400);
   }
 
-  const { feedback_id, studio_slug, submitted_at } = body;
-  if (!feedback_id || !studio_slug || !submitted_at) {
-    return jsonResponse({ error: "Missing feedback_id, studio_slug, or submitted_at" }, 400);
+  const feedback_id = body?.feedback_id;
+  if (typeof feedback_id !== "string" || !UUID_RE.test(feedback_id)) {
+    return jsonResponse({ error: "Missing or invalid feedback_id" }, 400);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(supabaseUrl, serviceKey);
 
+  const { data: eintrag, error: eintragErr } = await supabase
+    .from("feedback")
+    .select("id, studio_id, created_at, attribution_status")
+    .eq("id", feedback_id)
+    .maybeSingle();
+
+  if (eintragErr || !eintrag) {
+    return jsonResponse({ error: "Not found" }, 404);
+  }
+  if (eintrag.attribution_status !== null) {
+    return jsonResponse({ status: "already_processed" }, 409);
+  }
+  const submittedAtMs = new Date(eintrag.created_at).getTime();
+  if (!(Date.now() - submittedAtMs <= MAX_ALTER_MS)) {
+    return jsonResponse({ status: "too_old" }, 409);
+  }
+
+  // Jede Aktualisierung nur, solange der Eintrag noch unbearbeitet ist.
+  const setzeErgebnis = (felder: Record<string, unknown>) =>
+    supabase.from("feedback").update(felder).eq("id", feedback_id).is("attribution_status", null);
+
   const { data: studio, error: studioErr } = await supabase
     .from("studios")
     .select("bsport_venue_id, bsport_company_id")
-    .eq("slug", studio_slug)
+    .eq("id", eintrag.studio_id)
     .maybeSingle();
 
   if (studioErr || !studio?.bsport_venue_id || !studio?.bsport_company_id) {
-    await supabase.from("feedback").update({ attribution_status: "no_venue_mapping" }).eq("id", feedback_id);
+    await setzeErgebnis({ attribution_status: "no_venue_mapping" });
     return jsonResponse({ status: "no_venue_mapping" }, 200);
   }
 
@@ -160,7 +188,7 @@ Deno.serve(async (req: Request) => {
   const franchisorId = Deno.env.get("BSPORT_FRANCHISOR_ID") ?? "173";
 
   if (!apiKey) {
-    await supabase.from("feedback").update({ attribution_status: "bsport_not_configured" }).eq("id", feedback_id);
+    await setzeErgebnis({ attribution_status: "bsport_not_configured" });
     return jsonResponse({ status: "bsport_not_configured" }, 200);
   }
 
@@ -171,7 +199,6 @@ Deno.serve(async (req: Request) => {
     "X-Company-ID": String(studio.bsport_company_id),
   };
 
-  const submittedAtMs = new Date(submitted_at).getTime();
   const periodEnd = new Date(submittedAtMs).toISOString();
 
   let matchedClass: BsportClass | null = null;
@@ -185,24 +212,21 @@ Deno.serve(async (req: Request) => {
   } catch (e) {
     const status = e instanceof BsportFehler ? e.status : 0;
     console.error(`attribute-teacher: bsport Abruf fehlgeschlagen, Status ${status}, Venue ${studio.bsport_venue_id}`);
-    await supabase.from("feedback").update({ attribution_status: "bsport_error" }).eq("id", feedback_id);
+    await setzeErgebnis({ attribution_status: "bsport_error" });
     return jsonResponse({ status: "bsport_error" }, 200);
   }
 
   if (!matchedClass) {
-    await supabase.from("feedback").update({ attribution_status: "no_class_found" }).eq("id", feedback_id);
+    await setzeErgebnis({ attribution_status: "no_class_found" });
     return jsonResponse({ status: "no_class_found" }, 200);
   }
 
-  await supabase
-    .from("feedback")
-    .update({
-      bsport_teacher_id: gebendeLehrkraft(matchedClass),
-      bsport_class_id: matchedClass.id,
-      bsport_class_started_at: matchedClass.starts_at,
-      attribution_status: "matched",
-    })
-    .eq("id", feedback_id);
+  await setzeErgebnis({
+    bsport_teacher_id: gebendeLehrkraft(matchedClass),
+    bsport_class_id: matchedClass.id,
+    bsport_class_started_at: matchedClass.starts_at,
+    attribution_status: "matched",
+  });
 
   return jsonResponse(
     { status: "matched", teacher_id: gebendeLehrkraft(matchedClass), class_id: matchedClass.id },

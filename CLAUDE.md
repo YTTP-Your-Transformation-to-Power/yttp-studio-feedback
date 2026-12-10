@@ -69,6 +69,18 @@ privaten Repo `claude-fundament`, lokal unter
 - Nach einem Deploy der Edge Function prüfen, dass deployte Version und Repo gleich sind.
 - Commit-Messages auf Deutsch, ein Satz, der sagt, was sich für Gäste oder Auswertung ändert.
 
+## Schreibrechte von außen
+
+Die Seite schreibt mit dem öffentlichen Anon Key, also kann jeder dasselbe tun.
+Deshalb darf `anon` in `feedback` nur die Formularspalten einfügen (`id`,
+`studio_id`, `studio_slug`, `stars`, `answer_1` bis `answer_5`, `comment`), nichts
+ändern, nichts löschen. `studio_slug` setzt ein Trigger aus `studio_id`.
+`attribute-teacher` nimmt aus der Anfrage nur die `feedback_id`, liest Studio und
+Zeitpunkt aus der Zeile und bearbeitet nur Einträge, die jünger als 15 Minuten
+sind und noch keinen `attribution_status` haben. Neue Formularspalte: erst per
+Migration `grant insert (spalte)` an `anon`, sonst scheitert jede Bewertung.
+Eine spätere Zuordnung alter Einträge geht nur über SQL mit Service Rechten.
+
 ## Bekannte offene Risiken
 
 - **Zuordnung ist systematisch um eins daneben** (September 2026): bewertet ein Gast

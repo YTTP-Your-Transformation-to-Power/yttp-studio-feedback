@@ -61,6 +61,9 @@ alter table public.export_clients enable row level security;
 create policy "public read studios"    on public.studios   for select using (true);
 create policy "public insert feedback" on public.feedback  for insert with check (true);
 -- Bewusst keine SELECT-Policy auf feedback und keine Policy auf export_clients.
+-- Schreibrechte von aussen seit 10.12.2026 nur auf die Formularspalten, siehe
+-- migrations/20261210144647_feedback_schreibrechte_eingeschraenkt.sql (dort auch der
+-- Trigger, der studio_slug aus studio_id setzt).
 
 -- Hoechstens 60 Bewertungen pro Studio und Stunde.
 create or replace function public.check_feedback_rate_limit()
