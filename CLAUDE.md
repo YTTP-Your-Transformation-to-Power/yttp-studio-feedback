@@ -94,3 +94,16 @@ per Testbewertung geprüft. Offen ist nur noch der Banner, jeweils zur Eröffnun
 
 Bis zur Eröffnung zeigen die Seiten von Kudamm und Ehrenfeld ihren eigenen Banner,
 weil er an der ganzen Stadt hängt. Das ist vor dem Opening hingenommen.
+
+Stand 10. Dezember 2026, Besitzer: Digital IT und Operations:
+
+- **Aushänge Ehrenfeld nicht bei der Architektin.** Kudamm ging am 13. Oktober 2026 per
+  Mail an die Architektin. Für Ehrenfeld findet sich kein Versand,
+  weder im Mailverlauf noch im Drive (die Architektin hat keinen Zugriff auf `03_Studios/QR Codes`). Ein
+  Entwurf mit allen 8 Dateien liegt als Mailentwurf bereit. Vor dem Senden intern klären, ob sie schon
+  anders rausgegangen sind. Erledigt, wenn die Architektin sie hat.
+- **Keine einzige Bewertung aus Kudamm und Ehrenfeld** seit den Openings, bei 19
+  Bewertungen aus anderen Studios im selben Zeitraum. Vermutlich hängen die Aushänge
+  dort noch nicht. Vor Ort prüfen lassen; erledigt mit der ersten echten Bewertung je Studio.
+- **Banner nicht geprüft.** Ob die Einträge in der Tabelle oben inzwischen entfernt sind,
+  ist am 10. Dezember 2026 nicht nachgesehen worden.
