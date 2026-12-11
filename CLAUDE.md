@@ -100,8 +100,8 @@ per Testbewertung geprüft. Offen ist nur noch der Banner, jeweils zur Eröffnun
 | Studio | Opening | Banner raus |
 |---|---|---|
 | `berlin-backfabrik-ref` | 14. November 2026 | steht in keinem Banner, nichts zu tun |
-| `hamburg-ottensen-ref` | 21. November 2026 | Eintrag für `hamburg-nstadt-ref` entfernen |
-| `berlin-kudamm-strength` | 28. November 2026 | Eintrag `berlin-` entfernen |
+| `hamburg-ottensen-ref` | 21. November 2026 | erledigt am 11. Dezember 2026 |
+| `berlin-kudamm-strength` | 28. November 2026 | erledigt am 11. Dezember 2026 |
 | `koeln-ehrenfeld-ref`, `koeln-ehrenfeld-strength` | 5. Dezember 2026 | erledigt am 10. Dezember 2026 |
 
 Bis zur Eröffnung zeigen die Seiten von Kudamm und Ehrenfeld ihren eigenen Banner,
@@ -117,6 +117,5 @@ Stand 10. Dezember 2026, Besitzer: Digital IT und Operations:
 - **Keine einzige Bewertung aus Kudamm und Ehrenfeld** seit den Openings, bei 19
   Bewertungen aus anderen Studios im selben Zeitraum. Vermutlich hängen die Aushänge
   dort noch nicht. Vor Ort prüfen lassen; erledigt mit der ersten echten Bewertung je Studio.
-- **Banner Hamburg und Berlin noch aktiv.** Am 10. Dezember 2026 standen die Einträge für
-  `hamburg-nstadt-ref` und `berlin-` noch drin, obwohl Ottensen und Kudamm eröffnet sind.
-  Der Eintrag `koeln-` ist an dem Tag entfernt worden.
+- **Banner:** seit 11. Dezember 2026 ist `TICKER_BANNERS` leer, kein Studio zeigt mehr
+  einen Opening Banner.
