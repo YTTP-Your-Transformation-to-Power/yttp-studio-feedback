@@ -79,30 +79,86 @@ class BsportFehler extends Error {
   }
 }
 
+/**
+ * Zugang zu bsport: ueber die YTTP Middleware oder direkt. Die Middleware gilt,
+ * sobald MITTE_TOOL_API_SCHLUESSEL gesetzt ist. Zurueck geht es, indem man das
+ * Secret entfernt.
+ */
+type Zugang = { companyId: number } & (
+  | { url: string; schluessel: string }
+  | { headers: Record<string, string> }
+);
+
+function liesZugang(companyId: number): Zugang | null {
+  const schluessel = Deno.env.get("MITTE_TOOL_API_SCHLUESSEL")?.trim();
+  if (schluessel) {
+    const url = Deno.env.get("MITTE_TOOL_API_URL")?.trim() ?? "";
+    return url.startsWith("https://") ? { companyId, url: url.replace(/\/+$/, ""), schluessel } : null;
+  }
+  const apiKey = Deno.env.get("BSPORT_API_KEY");
+  if (!apiKey) return null;
+  return {
+    companyId,
+    headers: {
+      "X-Api-Key": apiKey,
+      "X-Client-ID": Deno.env.get("BSPORT_CLIENT_ID") ?? "yttp",
+      "X-Franchisor-ID": Deno.env.get("BSPORT_FRANCHISOR_ID") ?? "173",
+      "X-Company-ID": String(companyId),
+    },
+  };
+}
+
+function fetchPage(
+  zugang: Zugang,
+  venueId: number,
+  periodStart: string,
+  periodEnd: string,
+  page: number,
+): Promise<Response> {
+  if ("schluessel" in zugang) {
+    return fetch(`${zugang.url}/v1/bsport/kurse`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${zugang.schluessel}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        studio: zugang.companyId,
+        raum: venueId,
+        von: periodStart,
+        bis: periodEnd,
+        seite: page,
+      }),
+    });
+  }
+  const url =
+    `${BSPORT_BASE}/api/v2/management/classes/?venue_id=${venueId}` +
+    `&starts_after=${encodeURIComponent(periodStart)}&starts_before=${encodeURIComponent(periodEnd)}` +
+    `&page=${page}&page_size=100`;
+  return fetch(url, { headers: zugang.headers });
+}
+
 async function fetchAllClasses(
   venueId: number,
-  headers: Record<string, string>,
+  zugang: Zugang,
   periodStart: string,
   periodEnd: string,
 ): Promise<BsportClass[]> {
   const all: BsportClass[] = [];
   let page = 1;
   while (page <= MAX_PAGES) {
-    const url =
-      `${BSPORT_BASE}/api/v2/management/classes/?venue_id=${venueId}` +
-      `&starts_after=${encodeURIComponent(periodStart)}&starts_before=${encodeURIComponent(periodEnd)}` +
-      `&page=${page}&page_size=100`;
-    const res = await fetch(url, { headers });
+    const res = await fetchPage(zugang, venueId, periodStart, periodEnd, page);
     // Frueher brach die Schleife hier still ab, und das Feedback landete als
     // no_class_found. Ein Fehler von bsport muss als Fehler sichtbar sein.
     if (!res.ok) {
       await res.body?.cancel();
       throw new BsportFehler(res.status);
     }
-    const json = await res.json();
-    const results: BsportClass[] = json.results ?? [];
+    const daten = await res.json();
+    // Die Middleware packt die Antwort in das Feld bsport und nennt nur die
+    // Nummer der naechsten Seite, bsport nennt zusaetzlich den Link next.
+    const json = "schluessel" in zugang ? daten.bsport : daten;
+    if (!Array.isArray(json?.results)) throw new BsportFehler(422);
+    const results: BsportClass[] = json.results;
     all.push(...results);
-    if (!json.next || results.length === 0) break;
+    if (!(json.next ?? json.next_page) || results.length === 0) break;
     page++;
   }
   return all;
@@ -183,29 +239,22 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ status: "no_venue_mapping" }, 200);
   }
 
-  const apiKey = Deno.env.get("BSPORT_API_KEY");
-  const clientId = Deno.env.get("BSPORT_CLIENT_ID") ?? "yttp";
-  const franchisorId = Deno.env.get("BSPORT_FRANCHISOR_ID") ?? "173";
+  const zugang = liesZugang(studio.bsport_company_id);
 
-  if (!apiKey) {
+  if (!zugang) {
     await setzeErgebnis({ attribution_status: "bsport_not_configured" });
     return jsonResponse({ status: "bsport_not_configured" }, 200);
   }
 
-  const headers = {
-    "X-Api-Key": apiKey,
-    "X-Client-ID": clientId,
-    "X-Franchisor-ID": franchisorId,
-    "X-Company-ID": String(studio.bsport_company_id),
-  };
-
-  const periodEnd = new Date(submittedAtMs).toISOString();
+  // Ohne Millisekunden, so nimmt es auch die Middleware.
+  const zeitpunkt = (ms: number) => `${new Date(ms).toISOString().slice(0, 19)}Z`;
+  const periodEnd = zeitpunkt(submittedAtMs);
 
   let matchedClass: BsportClass | null = null;
   try {
     for (const days of [2, 30, 180]) {
-      const periodStart = new Date(submittedAtMs - days * 24 * 60 * 60 * 1000).toISOString();
-      const classes = await fetchAllClasses(studio.bsport_venue_id, headers, periodStart, periodEnd);
+      const periodStart = zeitpunkt(submittedAtMs - days * 24 * 60 * 60 * 1000);
+      const classes = await fetchAllClasses(studio.bsport_venue_id, zugang, periodStart, periodEnd);
       matchedClass = pickMostRecentCompleted(classes, submittedAtMs);
       if (matchedClass) break;
     }
