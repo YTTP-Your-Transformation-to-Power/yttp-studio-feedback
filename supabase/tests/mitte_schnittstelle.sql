@@ -30,7 +30,7 @@ create table public.questions (id integer);
 \ir ../migrations/20260929150147_feedback_views_nicht_oeffentlich.sql
 \ir ../migrations/20260930103358_questions_entfernt.sql
 \ir ../migrations/20261210144647_feedback_schreibrechte_eingeschraenkt.sql
-\ir ../migrations/20261228033000_schnittstelle_mitte.sql
+\ir ../migrations/20261228033915_schnittstelle_mitte.sql
 
 insert into public.studios (id, slug, name, type, google_review_url, bsport_venue_id, bsport_company_id) values
   ('00000000-0000-0000-0000-0000000000a1', 'teststadt-nord-ref', 'Teststudio Nord', 'reformer', 'https://example.org', 11, 1),

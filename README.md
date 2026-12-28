@@ -60,7 +60,7 @@ nur dessen SHA-256 Hash. Ohne diesen Eintrag lehnen sie jeden Aufruf ab.
 | `mitte_bewertungen` | Bewertungen seitenweise mit Gesamtzahl, gefiltert nach Zeitraum, Studios, Lehrkraft oder Kennung. Der Kommentartext kommt nur auf ausdrückliche Anfrage mit, höchstens 3000 Zeichen. |
 | `mitte_zuordnung` | Trägt eine Bewertung auf eine andere Lehrkraft um, bestätigt die Zuordnung oder nimmt eine Korrektur zurück. Hat sich der Stand inzwischen geändert, wird nichts geschrieben. |
 
-Parameter und Fehlercodes stehen in der Migration `20261228033000_schnittstelle_mitte.sql`. Test:
+Parameter und Fehlercodes stehen in der Migration `20261228033915_schnittstelle_mitte.sql`. Test:
 
 ```bash
 createdb feedback_test

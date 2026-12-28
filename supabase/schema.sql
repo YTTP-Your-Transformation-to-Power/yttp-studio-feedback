@@ -34,7 +34,7 @@ create table public.feedback (
   answer_3                    text,   -- Kurs
   answer_4                    text,   -- ungenutzt, immer leer; bleibt, weil index.html
   answer_5                    text,   -- sie noch mit null sendet (siehe CLAUDE.md)
-  comment                     text,   -- Freitext, verlaesst dieses Projekt nie
+  comment                     text,   -- Freitext, nur ueber mitte_bewertungen mit Schalter
   bsport_teacher_id           integer,
   bsport_class_id             integer,
   bsport_class_started_at     timestamptz,
@@ -111,4 +111,4 @@ create view public.feedback_summary with (security_invoker = true) as
 -- supabase/external/feedback-project/export_for_management.sql
 
 -- Schnittstelle fuer die YTTP Middleware: mitte_studios, mitte_bewertungen und
--- mitte_zuordnung, siehe migrations/20261228033000_schnittstelle_mitte.sql.
+-- mitte_zuordnung, siehe migrations/20261228033915_schnittstelle_mitte.sql.
