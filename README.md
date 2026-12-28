@@ -31,6 +31,7 @@ Gelesen von:  PayScale Dashboard (Service Key, inkl. Kommentare)
 | `supabase/functions/attribute-teacher/` | Quelle der Edge Function zur Lehrer-Zuordnung. |
 | `supabase/schema.sql` | Stand der Tabellen, Policies und Views zum Nachlesen. |
 | `supabase/migrations/` | Schemaänderungen ab 29. September 2026. |
+| `supabase/tests/` | Test der Schnittstelle für die YTTP Middleware, nur für eine lokale Wegwerfdatenbank. |
 | `docs/NEUES-STUDIO.md` | **Ablauf für ein neues Studio.** |
 
 ## Betrieb
@@ -47,6 +48,24 @@ Gelesen von:  PayScale Dashboard (Service Key, inkl. Kommentare)
   deployte Version übereinstimmen.
 - **Secrets:** `BSPORT_API_KEY` liegt nur in den Function Secrets von Supabase. Sind dort `MITTE_TOOL_API_URL` und
   `MITTE_TOOL_API_SCHLUESSEL` gesetzt, laufen die Abrufe über die YTTP Middleware statt direkt.
+
+## Schnittstelle für die YTTP Middleware
+
+Drei Datenbankfunktionen, aufrufbar nur mit eigenem Geheimnis. In `export_clients` liegt unter dem Namen `middleware`
+nur dessen SHA-256 Hash. Ohne diesen Eintrag lehnen sie jeden Aufruf ab.
+
+| Funktion | Was |
+|---|---|
+| `mitte_studios` | Slug, Name, Venue und Company je Studio. |
+| `mitte_bewertungen` | Bewertungen seitenweise mit Gesamtzahl, gefiltert nach Zeitraum, Studios, Lehrkraft oder Kennung. Der Kommentartext kommt nur auf ausdrückliche Anfrage mit. |
+| `mitte_zuordnung` | Trägt eine Bewertung auf eine andere Lehrkraft um, bestätigt die Zuordnung oder nimmt eine Korrektur zurück. Hat sich der Stand inzwischen geändert, wird nichts geschrieben. |
+
+Parameter und Fehlercodes stehen in der Migration `20261228033000_schnittstelle_mitte.sql`. Test:
+
+```bash
+createdb feedback_test
+psql -d feedback_test -f supabase/tests/mitte_schnittstelle.sql
+```
 
 ## Studios
 
