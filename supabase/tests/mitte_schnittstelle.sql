@@ -119,6 +119,15 @@ select hilfe.pruefe('Felder ohne Kommentartext', pg_temp.b(', p_seite => 5, p_je
 select hilfe.pruefe('kein Kommentar ohne Schalter', not exists (select 1 from jsonb_array_elements(pg_temp.b('') -> 'bewertungen') e where e ? 'comment'));
 select hilfe.pruefe('Kommentar nur mit Schalter', (select count(*) = 5 and count(*) filter (where e ->> 'comment' = 'erfundener Text') = 1
   from jsonb_array_elements(pg_temp.b(', p_mit_kommentar => true') -> 'bewertungen') e where e ? 'comment'));
+reset role;
+begin;
+update public.feedback set comment = repeat(E'\x01', 5000), answer_1 = repeat(E'\x01', 5000), answer_2 = repeat('b', 101), answer_3 = repeat('c', 100)
+  where id::text like '%1';
+select hilfe.pruefe('Texte mit Hoechstlaenge', (select length(e ->> 'comment') = 3000 and length(e ->> 'answer_1') = 100 and length(e ->> 'answer_2') = 100
+    and length(e ->> 'answer_3') = 100 and octet_length(e::text) * 1000 < 20 * 1024 * 1024
+  from jsonb_array_elements(pg_temp.b(', p_seite => 5, p_je_seite => 1, p_mit_kommentar => true') -> 'bewertungen') e));
+rollback;
+set role anon;
 select hilfe.pruefe('ist_test und hat_kommentar', (select string_agg(right(e ->> 'id', 1) || (e ->> 'ist_test') || (e ->> 'hat_kommentar'), ' ' order by e ->> 'id')
   from jsonb_array_elements(pg_temp.b('') -> 'bewertungen') e) = '1falsetrue 2falsefalse 3truetrue 4falsetrue 5falsefalse');
 select hilfe.pruefe('Eingabe ungueltig: ' || a, hilfe.fehler('select public.mitte_bewertungen(''geheimnis-nur-im-test'', ' || a || ')') = 'PT400 Eingabe ungueltig')

@@ -60,7 +60,9 @@ $$;
 
 -- Bewertungen, neueste zuerst. p_seit zaehlt mit, p_bis nicht. gesamt zaehlt alle
 -- Treffer der Filter, unabhaengig von der Seite. Der Kommentar steht nur mit
--- p_mit_kommentar in der Antwort, sonst fehlt das Feld ganz.
+-- p_mit_kommentar in der Antwort, sonst fehlt das Feld ganz. Texte kommen mit fester
+-- Hoechstlaenge (Kommentar 3000 Zeichen, Antworten 100), damit eine Seite nie zu gross
+-- wird. Gespeichert bleibt der ganze Text, die Kennzeichen beziehen sich auf ihn.
 create function public.mitte_bewertungen(
   p_token         text,
   p_slugs         text[]      default null,
@@ -120,9 +122,9 @@ begin
         'created_at', s.created_at,
         'studio_slug', s.studio_slug,
         'stars', s.stars,
-        'answer_1', s.answer_1,
-        'answer_2', s.answer_2,
-        'answer_3', s.answer_3,
+        'answer_1', pg_catalog.left(s.answer_1, 100),
+        'answer_2', pg_catalog.left(s.answer_2, 100),
+        'answer_3', pg_catalog.left(s.answer_3, 100),
         'bsport_teacher_id', s.bsport_teacher_id,
         'bsport_class_id', s.bsport_class_id,
         'attribution_status', s.attribution_status,
@@ -130,7 +132,7 @@ begin
         'ist_test', coalesce(pg_catalog.lower(pg_catalog.btrim(s.comment, c_leer)) = 'test', false),
         'hat_kommentar', coalesce(s.comment <> '', false)
       ) || case when p_mit_kommentar
-             then pg_catalog.jsonb_build_object('comment', s.comment)
+             then pg_catalog.jsonb_build_object('comment', pg_catalog.left(s.comment, 3000))
              else '{}'::jsonb
            end
       order by s.created_at desc nulls last, s.id desc
