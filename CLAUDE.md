@@ -39,7 +39,8 @@ Daraus folgt:
 - Einen bestehenden Slug ändern oder löschen. Er steht in gedruckten QR-Codes.
 - `CNAME` löschen oder umbenennen: dann ist `feedback.yttp.de` weg.
 - Die Lehrer-Zuordnung im Browser laufen lassen. bsport-Zugang bleibt in der Edge Function.
-- `feedback.comment` aus dem Projekt herausgeben. Das Management Dashboard bekommt nur `has_comment`.
+- `feedback.comment` aus dem Projekt herausgeben. Einzige Ausnahme (Armin, 28.12.2026): `mitte_bewertungen` mit
+  ausdrücklichem Schalter, für PayScale. Das Management Dashboard bekommt nur `has_comment`.
 - Die Tabellen `bcn_*` anfassen. Sie gehören zum Workshop-Tool Barcelona und werden
   nach dem Workshop (2. Oktober 2026) nach dessen Teardown-Plan gelöscht.
 - Die Spalten `answer_4`, `answer_5` löschen, solange `index.html` sie im Insert
