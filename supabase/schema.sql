@@ -109,3 +109,6 @@ create view public.feedback_summary with (security_invoker = true) as
 -- Tokens liegt im Vault des Management-Projekts, hier nur der SHA-256-Hash.
 -- Vollstaendige Definition: Repo Management-Dashboard,
 -- supabase/external/feedback-project/export_for_management.sql
+
+-- Schnittstelle fuer die YTTP Middleware: mitte_studios, mitte_bewertungen und
+-- mitte_zuordnung, siehe migrations/20261228033000_schnittstelle_mitte.sql.
