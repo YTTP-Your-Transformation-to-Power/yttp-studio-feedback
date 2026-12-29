@@ -46,8 +46,8 @@ Gelesen von:  PayScale Dashboard (Service Key, inkl. Kommentare)
   committen und über Supabase deployen (MCP `deploy_edge_function` oder
   `supabase functions deploy attribute-teacher`). Danach prüfen, dass Repo und
   deployte Version übereinstimmen.
-- **Secrets:** `BSPORT_API_KEY` liegt nur in den Function Secrets von Supabase. Sind dort `MITTE_TOOL_API_URL` und
-  `MITTE_TOOL_API_SCHLUESSEL` gesetzt, laufen die Abrufe über die YTTP Middleware statt direkt.
+- **Secrets:** `MITTE_TOOL_API_URL` und `MITTE_TOOL_API_SCHLUESSEL` in den Function Secrets von Supabase. Alle Abrufe bei
+  bsport laufen über die YTTP Middleware, einen eigenen Schlüssel für bsport gibt es hier nicht.
 
 ## Schnittstelle für die YTTP Middleware
 

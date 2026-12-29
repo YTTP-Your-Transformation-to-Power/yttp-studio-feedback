@@ -4,8 +4,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Ordnet einen Feedback-Eintrag dem zuletzt beendeten Kurs (und damit dem
 // tatsaechlich unterrichtenden Lehrer, auch bei Vertretung) an der jeweiligen
 // bSport-Venue zu. Wird von index.html direkt nach dem Speichern eines
-// Feedbacks aufgerufen. bSport-Zugangsdaten liegen ausschliesslich als
-// Function-Secrets vor, nie im Client-Code.
+// Feedbacks aufgerufen. Gefragt wird die YTTP Middleware, nicht bsport selbst;
+// ihr Zugang liegt ausschliesslich als Function-Secret vor, nie im Client-Code.
 //
 // bsport API V2 (seit Dezember 2026, V1 endet am 15.01.2027). Zeitraum ueber
 // starts_after und starts_before, beide inklusiv. In V2 ist teacher_id die
@@ -43,7 +43,6 @@ function jsonResponse(body: unknown, status: number): Response {
   });
 }
 
-const BSPORT_BASE = "https://public.production.bsport.io";
 const MAX_PAGES = 10;
 
 // SICHERHEIT: Der Aufruf kommt mit dem oeffentlichen Anon Key, also von
@@ -79,33 +78,14 @@ class BsportFehler extends Error {
   }
 }
 
-/**
- * Zugang zu bsport: ueber die YTTP Middleware oder direkt. Die Middleware gilt,
- * sobald MITTE_TOOL_API_SCHLUESSEL gesetzt ist. Zurueck geht es, indem man das
- * Secret entfernt.
- */
-type Zugang = { companyId: number } & (
-  | { url: string; schluessel: string }
-  | { headers: Record<string, string> }
-);
+/** Zugang zu bsport ueber die YTTP Middleware. */
+type Zugang = { companyId: number; url: string; schluessel: string };
 
 function liesZugang(companyId: number): Zugang | null {
   const schluessel = Deno.env.get("MITTE_TOOL_API_SCHLUESSEL")?.trim();
-  if (schluessel) {
-    const url = Deno.env.get("MITTE_TOOL_API_URL")?.trim() ?? "";
-    return url.startsWith("https://") ? { companyId, url: url.replace(/\/+$/, ""), schluessel } : null;
-  }
-  const apiKey = Deno.env.get("BSPORT_API_KEY");
-  if (!apiKey) return null;
-  return {
-    companyId,
-    headers: {
-      "X-Api-Key": apiKey,
-      "X-Client-ID": Deno.env.get("BSPORT_CLIENT_ID") ?? "yttp",
-      "X-Franchisor-ID": Deno.env.get("BSPORT_FRANCHISOR_ID") ?? "173",
-      "X-Company-ID": String(companyId),
-    },
-  };
+  const url = Deno.env.get("MITTE_TOOL_API_URL")?.trim() ?? "";
+  if (!schluessel || !url.startsWith("https://")) return null;
+  return { companyId, url: url.replace(/\/+$/, ""), schluessel };
 }
 
 function fetchPage(
@@ -115,24 +95,17 @@ function fetchPage(
   periodEnd: string,
   page: number,
 ): Promise<Response> {
-  if ("schluessel" in zugang) {
-    return fetch(`${zugang.url}/v1/bsport/kurse`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${zugang.schluessel}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        studio: zugang.companyId,
-        raum: venueId,
-        von: periodStart,
-        bis: periodEnd,
-        seite: page,
-      }),
-    });
-  }
-  const url =
-    `${BSPORT_BASE}/api/v2/management/classes/?venue_id=${venueId}` +
-    `&starts_after=${encodeURIComponent(periodStart)}&starts_before=${encodeURIComponent(periodEnd)}` +
-    `&page=${page}&page_size=100`;
-  return fetch(url, { headers: zugang.headers });
+  return fetch(`${zugang.url}/v1/bsport/kurse`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${zugang.schluessel}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      studio: zugang.companyId,
+      raum: venueId,
+      von: periodStart,
+      bis: periodEnd,
+      seite: page,
+    }),
+  });
 }
 
 async function fetchAllClasses(
@@ -152,13 +125,13 @@ async function fetchAllClasses(
       throw new BsportFehler(res.status);
     }
     const daten = await res.json();
-    // Die Middleware packt die Antwort in das Feld bsport und nennt nur die
-    // Nummer der naechsten Seite, bsport nennt zusaetzlich den Link next.
-    const json = "schluessel" in zugang ? daten.bsport : daten;
+    // Die Middleware packt die Antwort in das Feld bsport und nennt die Nummer
+    // der naechsten Seite.
+    const json = daten.bsport;
     if (!Array.isArray(json?.results)) throw new BsportFehler(422);
     const results: BsportClass[] = json.results;
     all.push(...results);
-    if (!(json.next ?? json.next_page) || results.length === 0) break;
+    if (!json.next_page || results.length === 0) break;
     page++;
   }
   return all;
